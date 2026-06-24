@@ -1,6 +1,12 @@
 # EcoIoT-MOM
 
-## Manual de Documentação e Execução
+## Ecossistema IoT Baseado em Middleware Orientado a Mensagens (MOM)
+
+### Disciplina: Programação Paralela e Distribuída
+
+### Período: 2026.1
+
+### Instituição: Instituto Federal de Educação, Ciência e Tecnologia do Ceará (IFCE)
 
 ---
 
@@ -8,72 +14,43 @@
 
 O **EcoIoT-MOM** é um simulador de ecossistema IoT baseado no paradigma arquitetural **Publish-Subscribe (Pub/Sub)**, utilizando o protocolo **MQTT** através do middleware **Eclipse Mosquitto**.
 
-O sistema foi projetado para demonstrar a comunicação assíncrona entre dispositivos IoT e aplicações monitoradoras, simulando sensores distribuídos que publicam eventos em um broker MQTT e clientes que recebem esses eventos em tempo real.
+O projeto foi desenvolvido para demonstrar a comunicação assíncrona entre dispositivos IoT e aplicações monitoradoras por meio de um broker de mensagens, simulando sensores distribuídos capazes de publicar eventos em tempo real.
 
-A arquitetura é composta por três elementos principais:
+O sistema é composto por três elementos principais:
 
 ## 1.1 Broker MQTT (Mosquitto)
 
 Responsável por:
 
 * Receber mensagens dos sensores;
-* Filtrar mensagens por tópico;
+* Filtrar mensagens por tópicos;
 * Distribuir mensagens aos clientes inscritos;
-* Centralizar a comunicação entre os nós do sistema.
+* Centralizar a comunicação entre os nós do ecossistema.
 
 ## 1.2 Nós Sensores (Publishers)
 
-Instâncias gráficas que monitoram um parâmetro específico:
+Aplicações gráficas independentes responsáveis por monitorar um único parâmetro:
 
 * Temperatura;
 * Umidade;
 * Velocidade.
 
-Os sensores publicam alertas apenas quando os valores observados ultrapassam os limites mínimos ou máximos configurados.
+Cada sensor publica alertas somente quando os valores monitorados ultrapassam os limites mínimos ou máximos definidos pelo usuário.
 
 ## 1.3 Nós Clientes (Subscribers)
 
-Instâncias gráficas responsáveis por:
+Aplicações responsáveis por:
 
 * Descobrir sensores ativos;
 * Assinar tópicos dinamicamente;
 * Receber notificações em tempo real;
-* Exibir alertas de monitoramento ao usuário.
+* Exibir alertas em uma central de monitoramento.
 
 ---
 
-# 2. Arquitetura de Tópicos MQTT
+# 2. Arquitetura de Comunicação
 
-Para permitir a descoberta dinâmica dos sensores disponíveis no ecossistema, o sistema utiliza uma convenção padronizada para os tópicos MQTT.
-
-## Estrutura Geral
-
-```text
-iot/sensores/{tipo}/{id_sensor}
-```
-
-Onde:
-
-* `{tipo}` representa a categoria do sensor;
-* `{id_sensor}` identifica unicamente cada instância.
-
-## Exemplos
-
-```text
-iot/sensores/temperatura/sensor-temp-01
-
-iot/sensores/umidade/sensor-umi-02
-
-iot/sensores/velocidade/sensor-vel-01
-```
-
-Essa organização permite que os clientes realizem assinaturas específicas ou genéricas utilizando curingas MQTT.
-
----
-
-# 3. Arquitetura do Sistema
-
-O fluxo de comunicação ocorre conforme o modelo abaixo:
+O sistema implementa o padrão **Publish-Subscribe**, desacoplando produtores e consumidores de mensagens.
 
 ```text
 +----------------+
@@ -98,94 +75,96 @@ O fluxo de comunicação ocorre conforme o modelo abaixo:
 
 ---
 
-# 4. Tecnologias Utilizadas
+# 3. Arquitetura de Tópicos MQTT
+
+Para permitir a descoberta automática dos sensores disponíveis, o sistema adota uma convenção padronizada de tópicos MQTT.
+
+## 3.1 Canal de Descoberta
+
+Todos os sensores anunciam sua existência através do tópico:
+
+```text
+iot/discovery
+```
+
+A mensagem é publicada utilizando o mecanismo **Retained Message**, permitindo que novos clientes descubram sensores já conectados ao broker.
+
+---
+
+## 3.2 Estrutura dos Tópicos de Sensores
+
+```text
+iot/sensores/{tipo}/{id_sensor}
+```
+
+Onde:
+
+* `{tipo}` representa a categoria do sensor;
+* `{id_sensor}` identifica unicamente cada dispositivo.
+
+### Exemplos
+
+```text
+iot/sensores/temperatura/sensor-temp-01
+
+iot/sensores/umidade/sensor-umi-02
+
+iot/sensores/velocidade/sensor-vel-01
+```
+
+Essa estrutura permite assinaturas específicas ou genéricas utilizando curingas MQTT.
+
+---
+
+# 4. Funcionalidades Implementadas
+
+## Sensores
+
+Cada instância de sensor permite:
+
+* Monitorar um único parâmetro;
+* Alterar valores manualmente através de controles deslizantes (*Sliders*);
+* Definir limites mínimos e máximos de segurança;
+* Publicar alertas automaticamente quando houver violação dos limites;
+* Registrar-se automaticamente no canal de descoberta.
+
+## Clientes
+
+Cada cliente permite:
+
+* Descobrir sensores dinamicamente;
+* Visualizar sensores disponíveis em tempo real;
+* Assinar e cancelar assinaturas de tópicos;
+* Receber alertas instantaneamente;
+* Monitorar múltiplos sensores simultaneamente.
+
+---
+
+# 5. Tecnologias Utilizadas
 
 * Java 11+
 * JavaFX
 * Eclipse Mosquitto
-* Eclipse Paho MQTT Client
-* MQTT v3.1.1
-* Programação Concorrente
+* Eclipse Paho MQTT Client 1.2.5
+* MQTT 3.1.1
 * Sistemas Distribuídos
-* Arquitetura Publish-Subscribe
+* Middleware Orientado a Mensagens (MOM)
+* Programação Concorrente
 
 ---
 
-# 5. Pré-requisitos
+# 6. Pré-requisitos
 
-Antes da execução, certifique-se de possuir:
+Antes da execução do sistema, é necessário possuir:
 
 * JDK 11 ou superior;
-* JavaFX SDK compatível com a versão do JDK;
-* Eclipse Mosquitto instalado;
+* JavaFX SDK;
+* Eclipse Mosquitto;
 * Biblioteca Eclipse Paho MQTT Client.
 
 ---
 
-# 6. Configuração do Ambiente Windows
-
-## 6.1 Instalação do JDK
-
-Instale o JDK 11 ou superior e configure corretamente:
-
-```text
-JAVA_HOME
-PATH
-```
-
----
-
-## 6.2 Instalação do JavaFX
-
-Baixe o SDK correspondente à sua versão do Java.
-
-Estrutura recomendada:
-
-```text
-C:\javafx-sdk\
-```
-
----
-
-## 6.3 Instalação do Mosquitto
-
-Baixe o instalador oficial:
-
-https://mosquitto.org/download/
-
-Realize a instalação padrão do broker MQTT.
-
----
-
-# 7. Inicialização do Broker MQTT
-
-Abra o Prompt de Comando (CMD) como Administrador.
-
-Navegue até o diretório do Mosquitto:
-
-```cmd
-cd "C:\Program Files\mosquitto"
-```
-
-Inicie o broker:
-
-```cmd
-mosquitto.exe -v
-```
-
-O parâmetro `-v` habilita o modo verboso, exibindo logs em tempo real.
-
-Ao iniciar corretamente, o broker ficará escutando na porta padrão:
-
-```text
-1883
-```
-
----
-
-# 8. Estrutura do Projeto
-
-A organização recomendada do projeto é:
+# 7. Estrutura do Projeto
 
 ```text
 EcoIoT-MOM/
@@ -198,16 +177,105 @@ EcoIoT-MOM/
     └── br/
         └── edu/
             └── ifce/
+                ├── common/
+                ├── sensor/
+                ├── client/
                 └── ...
 ```
 
 ---
 
-# 9. Compilação
+# 8. Inicialização do Broker
 
-Abra o PowerShell na raiz do projeto.
+## Linux
 
-Execute o comando de compilação:
+```bash
+sudo systemctl start mosquitto
+```
+
+Verificar status:
+
+```bash
+sudo systemctl status mosquitto
+```
+
+---
+
+## Windows
+
+Abra o Prompt de Comando como Administrador:
+
+```cmd
+cd "C:\Program Files\mosquitto"
+mosquitto.exe -v
+```
+
+O broker ficará disponível na porta padrão:
+
+```text
+1883
+```
+
+---
+
+# 9. Execução no Linux
+
+## Baixar Dependência MQTT
+
+```bash
+mkdir -p lib bin
+
+wget -O lib/org.eclipse.paho.client.mqttv3-1.2.5.jar \
+https://repo1.maven.org/maven2/org/eclipse/paho/org.eclipse.paho.client.mqttv3/1.2.5/org.eclipse.paho.client.mqttv3-1.2.5.jar
+```
+
+---
+
+## Compilar o Projeto
+
+```bash
+javac -encoding UTF-8 \
+-cp "bin:lib/org.eclipse.paho.client.mqttv3-1.2.5.jar:/usr/share/java/*" \
+-d bin \
+src/br/edu/ifce/common/*.java \
+src/br/edu/ifce/sensor/*.java \
+src/br/edu/ifce/client/*.java \
+src/br/edu/ifce/*.java
+```
+
+---
+
+## Executar Cliente
+
+```bash
+java -cp "bin:lib/org.eclipse.paho.client.mqttv3-1.2.5.jar:/usr/share/java/*" \
+br.edu.ifce.MainApp --client
+```
+
+---
+
+## Executar Sensor
+
+```bash
+java -cp "bin:lib/org.eclipse.paho.client.mqttv3-1.2.5.jar:/usr/share/java/*" \
+br.edu.ifce.MainApp --sensor
+```
+
+---
+
+# 10. Execução no Windows
+
+## Instalação do JavaFX
+
+Extraia o SDK para:
+
+```text
+C:\javafx-sdk\
+```
+
+---
+
+## Compilação
 
 ```powershell
 javac -cp "lib/*" `
@@ -217,34 +285,9 @@ javac -cp "lib/*" `
 src/br/edu/ifce/**/*.java
 ```
 
-Após a compilação, os arquivos `.class` serão gerados na pasta `bin`.
-
 ---
 
-# 10. Execução das Aplicações
-
-O sistema utiliza uma única aplicação principal. O comportamento é definido através dos argumentos passados na inicialização.
-
----
-
-## 10.1 Executando um Sensor (Publisher)
-
-Abra um terminal para cada sensor desejado.
-
-```powershell
-java -cp "bin;lib/*" `
---module-path "C:\javafx-sdk\lib" `
---add-modules javafx.controls `
-br.edu.ifce.MainApp --sensor
-```
-
-É possível executar múltiplas instâncias simultaneamente para simular diferentes sensores.
-
----
-
-## 10.2 Executando um Cliente Monitorador (Subscriber)
-
-Abra um novo terminal para cada cliente.
+## Executar Cliente
 
 ```powershell
 java -cp "bin;lib/*" `
@@ -253,7 +296,16 @@ java -cp "bin;lib/*" `
 br.edu.ifce.MainApp --client
 ```
 
-Os clientes poderão descobrir sensores ativos e assinar seus respectivos tópicos.
+---
+
+## Executar Sensor
+
+```powershell
+java -cp "bin;lib/*" `
+--module-path "C:\javafx-sdk\lib" `
+--add-modules javafx.controls `
+br.edu.ifce.MainApp --sensor
+```
 
 ---
 
@@ -261,29 +313,47 @@ Os clientes poderão descobrir sensores ativos e assinar seus respectivos tópic
 
 1. O broker Mosquitto é iniciado;
 2. Os sensores conectam-se ao broker;
-3. Os sensores publicam eventos em seus tópicos;
-4. Os clientes consultam os tópicos disponíveis;
-5. Os clientes realizam inscrições (*subscriptions*);
-6. O broker distribui as mensagens para os clientes interessados;
-7. Os alertas são exibidos em tempo real na interface gráfica.
+3. Cada sensor registra-se no canal `iot/discovery`;
+4. Os clientes conectam-se ao broker;
+5. Os clientes descobrem sensores automaticamente;
+6. O usuário seleciona quais tópicos deseja monitorar;
+7. Os sensores publicam alertas quando limites são excedidos;
+8. O broker distribui as mensagens aos clientes inscritos;
+9. Os alertas são exibidos em tempo real na interface gráfica.
 
 ---
 
-# 12. Objetivos Acadêmicos
+# 12. Critérios do Enunciado Atendidos
+
+* Individualidade do parâmetro monitorado por sensor;
+* Modificação analógica/manual por meio de sliders;
+* Configuração dinâmica de limites mínimos e máximos;
+* Publicação automática de alertas;
+* Descoberta dinâmica de sensores através do broker;
+* Assinatura e cancelamento de tópicos sob demanda;
+* Comunicação assíncrona baseada em MQTT;
+* Utilização do paradigma Publish-Subscribe;
+* Uso de middleware orientado a mensagens.
+
+---
+
+# 13. Objetivos Acadêmicos
 
 Este projeto demonstra conceitos fundamentais relacionados a:
 
 * Internet das Coisas (IoT);
-* Comunicação assíncrona;
 * Middleware MQTT;
-* Arquitetura Publish-Subscribe;
+* Eclipse Mosquitto;
+* Eclipse Paho MQTT Client;
+* Comunicação assíncrona;
 * Sistemas Distribuídos;
+* Arquitetura Publish-Subscribe;
+* Middleware Orientado a Mensagens (MOM);
 * Programação Concorrente;
-* Desenvolvimento de Interfaces Gráficas com JavaFX;
-* Integração de aplicações utilizando brokers de mensagens.
+* Desenvolvimento de Interfaces Gráficas com JavaFX.
 
 ---
 
-# 13. Licença
+# 14. Licença
 
 Projeto desenvolvido exclusivamente para fins acadêmicos na disciplina de Programação Paralela e Distribuída.
